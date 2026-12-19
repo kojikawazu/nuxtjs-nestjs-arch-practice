@@ -26,8 +26,8 @@ jobs:
     outputs:
       code: ${{ steps.filter.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -54,9 +54,9 @@ jobs:
     name: Workflow lint (actionlint)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # コマンドは package.json に定義してあるので pnpm 本体だけ要る（依存のインストールは不要）
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       # actionlint は run: の中身を取り出して shellcheck へ渡す設計のため、shellcheck が
       # PATH に無いとその層だけ**エラーにも警告にもならず静かにスキップ**され、終了コードは 0 のまま。
@@ -72,9 +72,9 @@ jobs:
     name: Docs lint (markdownlint)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -93,7 +93,7 @@ jobs:
     name: Secret scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # .gitignore は**未追跡ファイルにしか効かない**。一度追跡されたファイルには無視が効かず、
       # `git add -f` や新規ディレクトリでの書き漏れも止められない。さらに Git の履歴は追記型で、
@@ -118,7 +118,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm format:check
@@ -135,7 +135,7 @@ jobs:
       matrix:
         pkg: [backend-layered, backend-clean, backend-onion]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @app/${{ matrix.pkg }} test
       # e2e は外部依存なしで動くよう in-memory SQLite を使う
@@ -147,7 +147,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       # 使い捨ての mysql-test コンテナで DB 忠実性 IT（照合順序・unique）を 3 版とも回す（taskdb_it）。
       - name: DB 忠実性 IT（taskdb_it・3 版）
@@ -164,7 +164,7 @@ jobs:
       matrix:
         pkg: [frontend-spa, frontend-ssr]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @app/${{ matrix.pkg }} test
 
@@ -179,7 +179,7 @@ jobs:
       matrix:
         pkg: [frontend-spa, frontend-ssr]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       # chromium とその OS 依存をインストール
       - run: pnpm --filter @app/${{ matrix.pkg }} exec playwright install --with-deps chromium
@@ -192,7 +192,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @app/frontend-spa exec playwright install --with-deps chromium
       # 本番相当の通しシナリオ: mysql-test を起動し、backend を taskdb_e2e に繋いで spa の E2E を回す。
