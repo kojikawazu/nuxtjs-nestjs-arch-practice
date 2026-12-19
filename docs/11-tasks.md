@@ -86,7 +86,7 @@
 - 本番向けマイグレーション運用（synchronize 廃止）
 - タスクの検索・ページネーション
 - `backend-layered` の auth/users アーキ移行（意図的に baseline のまま。比較用に従来レイヤードを残す）
-- CI の Node 20 アクション非推奨対応（`actions/checkout` 等を Node 24 対応版へ）
+- CI の Node 20 アクション非推奨対応（`actions/checkout` 等を Node 24 対応版へ）。`.github/dependabot.yml` を追加済みで、Dependabot の更新 PR をマージして完了する（#112）
 - draft を Nitro サーバ側ストアに置く版（Cookie 直の 4KB 制約そのものを撤廃できる）
 - **FE の E2E ポート分離**（spa/ssr とも 3000 を使うため、`reuseExistingServer` によりローカルで 2 版を続けて回すと前のサーバが再利用され誤った結果になる。spa=3000 / ssr=3100 に分ける）
 - `frontend-ssr` の編集フロー（`/tasks/[id]/edit`）の確認画面も SSR 化するか
