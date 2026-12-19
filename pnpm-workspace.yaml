@@ -17,3 +17,21 @@ overrides:
   # markdownlint → micromark-extension-math が ^0.16 を要求するが、修正は 0.18.2（GHSA-238p-pmpm-9mq7）。
   # markdownlint は math を構文解析するだけで katex の描画経路は通らないため、メジャー差は影響しない。
   'micromark-extension-math>katex': ^0.18.2
+
+  # 以下はセレクタを「脆弱な版しか含まない要求範囲」にしてある。親が修正版を要求するようになれば一致しなくなり、
+  # 自然に無効になる（`pnpm why <pkg>` で該当する親が居なくなったら行ごと削除する）。
+
+  # @mapbox/node-pre-gyp（nitropack → @vercel/nft 経由）が ^7.4.0 を要求するが、修正は 8.0.2（GHSA-7c32-79xj-j3jp ほか）。
+  # tar 8 は内部が Web Streams になり node-pre-gyp の install（Node ストリームへ流す展開）は動かないが、
+  # @vercel/nft が使うのはバイナリの位置解決（find）だけなので通らない。他の依存を巻き込まないよう親を限定する。
+  '@mapbox/node-pre-gyp>tar@^7': ^8.0.2
+  # @nestjs/cli 11 / typeorm 0.3 / js-beautify / test-exclude が 10〜13 系を要求するが、修正は 14.0.6
+  # （GHSA-c6wh-w8c3-cv3g / GHSA-qxr8-q827-836c）。いずれも glob 9 以降の API（sync / globSync / glob）だけを使う。
+  'glob@>=9 <14.0.6': ^14.0.6
+  # tailwind-config-viewer が replace-in-file 6 経由で glob 7 を要求する。glob 9 でコールバック API が消えたため
+  # 非同期版は動かないが、呼び出し元は replace.sync（= glob.sync）しか使わない。
+  'replace-in-file@6>glob': ^14.0.6
+  # typeorm / @vue/language-core / editorconfig / readdir-glob などが 9〜10 系を要求するが、修正は 11.0.10
+  # （GHSA-3924-r96c-gp9w ほか）。いずれも名前付き export（minimatch / Minimatch）を使うため 11 でも形は同じ。
+  # 7 未満（eslint 9 の 3.x など）は脆弱範囲の外で、関数を直接 export する別 API なので対象にしない。
+  'minimatch@>=7 <11.0.10': ^11.0.10
